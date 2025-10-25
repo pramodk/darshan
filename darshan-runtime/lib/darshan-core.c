@@ -1127,8 +1127,18 @@ static int darshan_should_instrument_app(struct darshan_core_runtime *core)
     if(core->config.app_exclusion_list)
     {
         tmp_str = strdup(core->log_exemnt_p);
+        /***
+         * Changing regex from ` \n` to `\n` to get first command line which is
+         * the application name with it's all CLI arguments. This is needed because
+         * PyTorch will internally launch many other sub-processes e.g. torch compile,
+         * data loader, checkpointing, etc. We want to exclude some of those based on
+         * the CLI arguments. For example, JIT processes can be excluded by checking
+         * if the CLI arguments contain `compile_worker`.
+         *
+         * TODO: Might make sense to add extra environment variables to manage this.
+         */
         if(tmp_str)
-            app_name = strtok(tmp_str, " \n");
+            app_name = strtok(tmp_str, "\n");
 
         LL_FOREACH(core->config.app_exclusion_list, app_regex)
         {
